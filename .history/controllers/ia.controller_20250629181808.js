@@ -1,0 +1,37 @@
+//controllers/ia.controllers.js
+
+import{model} from "../geminiClient.js";
+import venta from "../models/venta.model.js";
+import producto from "../models/producto.model.js";
+import mongoose from "mongoose";
+
+
+//descrpcion automatica 
+
+const generarDescripcion = async (req, res) =>{
+    const {nombre, categoria } =req.body;
+
+    const prompt = `genera una breve y atractiva descripcion para un producto de "${nombre}" de la categoria "${categoria}".`;
+
+    try{
+        const result=await model.generateContent(prompt);
+        const response = await result.data.content;
+        const text = response.text();
+
+        res.json({descripcion:text});
+    } catch(error){
+        console.error("Error al generar descripcion", error);
+        res.status(500).json({msg: "Error al generar descripcion con IA", error});
+    }
+};
+
+
+//recomendacion de precio 
+
+const recomendarPrecio = async (req, res) =>{
+    const {nombre, categoria, precio} = req.body;
+    const prompt=`¿cual podria ser un precio competitivo en el mercado para un producto como "${nombre}" de la categoria "${categoria}"? responde solo con el numero en pesos`;
+    try{
+        const result
+    }
+}

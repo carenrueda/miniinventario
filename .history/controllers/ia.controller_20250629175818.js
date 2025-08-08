@@ -1,0 +1,4 @@
+//controllers/ia.controllers.js
+
+import{model} from "../geminiClient.js";
+import venta from "../models/venta"

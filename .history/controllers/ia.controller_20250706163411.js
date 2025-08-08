@@ -1,0 +1,76 @@
+//controllers/ia.controllers.js
+
+import { model } from "../geminiClient.js";
+import venta from "../models/venta.model.js";
+import producto from "../models/producto.model.js";
+import mongoose from "mongoose";
+
+
+//descrpcion automatica 
+
+const generarDescripcion = async (req, res) => {
+    const { nombre, categoria } = req.body;
+
+    const prompt = `genera una breve y atractiva descripcion para un producto de "${nombre}" de la categoria "${categoria}".`;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.data.content;
+        const text = response.text();
+
+        res.json({ descripcion: text });
+    } catch (error) {
+        console.error("Error al generar descripcion", error);
+        res.status(500).json({ msg: "Error al generar descripcion con IA", error });
+    }
+};
+
+
+//recomendacion de precio 
+
+const recomendarPrecio = async (req, res) => {
+    const { nombre, categoria, precio } = req.body;
+    const prompt = `¿cual podria ser un precio competitivo en el mercado para un producto como "${nombre}" de la categoria "${categoria}"? responde solo con el numero en pesos`;
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const text = response.text();
+
+        res.json({ precioSugerido: text })
+    } catch (error) {
+        console.error("Error al recomendar precio:", error);
+        res.status(500).json({ msg: "Error al recomendar precio con IA", error })
+    }
+};
+
+
+//recomendacion de productos 
+
+const recomendarProductos = async (req, res) => {
+    const { id } = req.params;
+    console.log("cliente recibido", id);
+
+    try {
+        const ventas = await venta.find({ cliente: new mongoose.Types.ObjectId(id) }).populate("productos.producto")
+
+        if (!ventas.length) {
+            return res.status(404).json({ msg: "el cliente no tiene compras registradas" });
+        }
+
+        //obtener productos comprados y filtrar los validos
+        const productosComprados = ventas
+        .flatMap(v => v.productos.map(p => producto));
+        .filter(p => p && p.nombre && p.categoria);
+
+        if(!productosComprados.length){
+            return res.status(404).json({ msg: "no se encontraron comprados por el cliente"});
+        }
+        //declarar primero los nombres y categorias 
+
+        const nombresComprados = productosComprados.map(p => p.nombre).join(" ,");
+        const categorias=
+
+        
+    }
+    
+}
